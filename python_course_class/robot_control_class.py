@@ -36,15 +36,22 @@ class RobotControl():
 
     def shutdownhook(self):
         # works better than the rospy.is_shutdown()
-        self.stop_robot()
         self.ctrl_c = True
 
     def laser_callback(self, msg):
         self.laser_msg = msg
 
-    def get_laser(self):
+    def get_laser(self, pos):
+        time.sleep(1)
+        return self.laser_msg.ranges[pos]
+
+    def get_front_laser(self):
         time.sleep(1)
         return self.laser_msg.ranges[360]
+
+    def get_laser_full(self):
+        time.sleep(1)
+        return self.laser_msg.ranges
 
     def stop_robot(self):
         #rospy.loginfo("shutdown time! Stop the robot")
@@ -52,7 +59,20 @@ class RobotControl():
         self.cmd.angular.z = 0.0
         self.publish_once_in_cmd_vel()
 
-    def move_straight(self, motion, speed, time):
+    def move_straight(self):
+
+        # Initilize velocities
+        self.cmd.linear.x = 0.5
+        self.cmd.linear.y = 0
+        self.cmd.linear.z = 0
+        self.cmd.angular.x = 0
+        self.cmd.angular.y = 0
+        self.cmd.angular.z = 0
+
+        # Publish the velocity
+        self.publish_once_in_cmd_vel()
+
+    def move_straight_time(self, motion, speed, time):
 
         # Initilize velocities
         self.cmd.linear.y = 0
@@ -80,6 +100,7 @@ class RobotControl():
 
         s = "Moved robot " + motion + " for " + str(time) + " seconds"
         return s
+
 
     def turn(self, clockwise, speed, time):
 
@@ -115,7 +136,7 @@ if __name__ == '__main__':
     #rospy.init_node('robot_control_node', anonymous=True)
     robotcontrol_object = RobotControl()
     try:
-        res = robotcontrol_object.get_laser()
-        print (res)
+        robotcontrol_object.move_straight()
+
     except rospy.ROSInterruptException:
         pass
