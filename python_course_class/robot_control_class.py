@@ -84,7 +84,7 @@ class RobotControl():
         if motion == "forward":
             self.cmd.linear.x = speed
         elif motion == "backward":
-            self.cmd.angular.z = - speed
+            self.cmd.linear.x = - speed
 
         i = 0
         # loop to publish the velocity estimate, current_distance = velocity * (t1 - t0)
