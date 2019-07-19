@@ -13,8 +13,11 @@ class RobotControl():
         self.vel_publisher = rospy.Publisher('/cmd_vel', Twist, queue_size=1)
         self.laser_subscriber = rospy.Subscriber(
             '/kobuki/laser/scan', LaserScan, self.laser_callback)
+        self.summit_laser_subscriber = rospy.Subscriber(
+            '/hokuyo_base/scan', LaserScan, self.summit_laser_callback)
         self.cmd = Twist()
         self.laser_msg = LaserScan()
+        self.summit_laser_msg = LaserScan()
         self.ctrl_c = False
         self.rate = rospy.Rate(1)
         rospy.on_shutdown(self.shutdownhook)
@@ -41,9 +44,16 @@ class RobotControl():
     def laser_callback(self, msg):
         self.laser_msg = msg
 
+    def summit_laser_callback(self, msg):
+        self.summit_laser_msg = msg
+
     def get_laser(self, pos):
         time.sleep(1)
         return self.laser_msg.ranges[pos]
+
+    def get_laser_summit(self, pos):
+        time.sleep(1)
+        return self.summit_laser_msg.ranges[pos]
 
     def get_front_laser(self):
         time.sleep(1)
