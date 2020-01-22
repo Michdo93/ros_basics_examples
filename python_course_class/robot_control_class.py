@@ -11,6 +11,7 @@ class RobotControl():
     def __init__(self):
         rospy.init_node('robot_control_node', anonymous=True)
         self.vel_publisher = rospy.Publisher('/cmd_vel', Twist, queue_size=1)
+        self.summit_vel_publisher = rospy.Publisher('/summit_xl_control/cmd_vel', Twist, queue_size=1)
         self.laser_subscriber = rospy.Subscriber(
             '/kobuki/laser/scan', LaserScan, self.laser_callback)
         self.summit_laser_subscriber = rospy.Subscriber(
@@ -30,8 +31,10 @@ class RobotControl():
         """
         while not self.ctrl_c:
             connections = self.vel_publisher.get_num_connections()
-            if connections > 0:
+            summit_connections = self.summit_vel_publisher.get_num_connections()
+            if connections > 0 or summit_connections > 0:
                 self.vel_publisher.publish(self.cmd)
+                self.summit_vel_publisher.publish(self.cmd)
                 #rospy.loginfo("Cmd Published")
                 break
             else:
