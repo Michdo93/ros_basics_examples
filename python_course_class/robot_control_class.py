@@ -105,6 +105,7 @@ class RobotControl():
 
             # Publish the velocity
             self.vel_publisher.publish(self.cmd)
+            self.summit_vel_publisher.publish(self.cmd)
             i += 1
             self.rate.sleep()
 
@@ -135,6 +136,7 @@ class RobotControl():
 
             # Publish the velocity
             self.vel_publisher.publish(self.cmd)
+            self.summit_vel_publisher.publish(self.cmd)
             i += 1
             self.rate.sleep()
 
