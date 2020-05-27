@@ -3,7 +3,10 @@
 import rospy
 from geometry_msgs.msg import Twist
 from sensor_msgs.msg import LaserScan
+from nav_msgs.msg import Odometry
+from tf.transformations import euler_from_quaternion, quaternion_from_euler
 import time
+import math
 
 
 class RobotControl():
@@ -16,11 +19,15 @@ class RobotControl():
             '/kobuki/laser/scan', LaserScan, self.laser_callback)
         self.summit_laser_subscriber = rospy.Subscriber(
             '/hokuyo_base/scan', LaserScan, self.summit_laser_callback)
+        self.odom_sub = rospy.Subscriber ('/odom', Odometry, self.odom_callback)
         self.cmd = Twist()
         self.laser_msg = LaserScan()
         self.summit_laser_msg = LaserScan()
+        self.roll = 0.0
+        self.pitch = 0.0
+        self.yaw = 0.0
         self.ctrl_c = False
-        self.rate = rospy.Rate(1)
+        self.rate = rospy.Rate(10)
         rospy.on_shutdown(self.shutdownhook)
 
     def publish_once_in_cmd_vel(self):
@@ -49,6 +56,11 @@ class RobotControl():
 
     def summit_laser_callback(self, msg):
         self.summit_laser_msg = msg
+
+    def odom_callback(self, msg):
+        orientation_q = msg.pose.pose.orientation
+        orientation_list = [orientation_q.x, orientation_q.y, orientation_q.z, orientation_q.w]
+        (self.roll, self.pitch, self.yaw) = euler_from_quaternion (orientation_list)
 
     def get_laser(self, pos):
         time.sleep(1)
@@ -132,12 +144,13 @@ class RobotControl():
 
         i = 0
         # loop to publish the velocity estimate, current_distance = velocity * (t1 - t0)
+        
         while (i <= time):
 
             # Publish the velocity
             self.vel_publisher.publish(self.cmd)
             self.summit_vel_publisher.publish(self.cmd)
-            i += 1
+            i += 0.1
             self.rate.sleep()
 
         # set velocity to zero to stop the robot
@@ -145,6 +158,23 @@ class RobotControl():
 
         s = "Turned robot " + clockwise + " for " + str(time) + " seconds"
         return s
+
+    def rotate(self, degrees):
+        time.sleep(1)
+        target_rad = (degrees * math.pi/180) + self.yaw
+        
+        if target_rad < (- math.pi):
+            target_rad = target_rad + (2 * math.pi)
+
+        if target_rad > (math.pi):
+            target_rad = target_rad - (2 * math.pi)
+        
+        while abs(target_rad - self.yaw) > 0.01:
+            self.cmd.angular.z = 0.5 * (target_rad - self.yaw)
+            self.vel_publisher.publish(self.cmd)
+            self.rate.sleep()
+        
+        self.stop_robot()
 
 
 if __name__ == '__main__':
