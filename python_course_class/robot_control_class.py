@@ -118,7 +118,7 @@ class RobotControl():
             # Publish the velocity
             self.vel_publisher.publish(self.cmd)
             self.summit_vel_publisher.publish(self.cmd)
-            i += 1
+            i += 0.1
             self.rate.sleep()
 
         # set velocity to zero to stop the robot
