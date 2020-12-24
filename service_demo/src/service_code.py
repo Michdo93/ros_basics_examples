@@ -12,7 +12,7 @@ def my_callback(request):
     move = Twist()
     move.linear.x = 0.5
     move.angular.z = 1
-    for i in xrange(4):
+    for i in range(4):
         pub.publish(move)
         rate.sleep()
 
