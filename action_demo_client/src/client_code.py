@@ -10,7 +10,7 @@ from actionlib.msg import TestAction, TestGoal, TestResult, TestFeedback
 # it just prints a message indicating a new message has been received
 def feedback_callback(feedback):
 
-    print '[Feedback] Executing Action'
+    print('[Feedback] Executing Action')
 
 
 # initializes the action client node
