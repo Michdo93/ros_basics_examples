@@ -40,7 +40,7 @@ class MoveClass(object):
     move.linear.x = 0.5
     move.angular.z = 1
     seconds = goal.goal
-    for i in xrange(seconds):
+    for i in range(seconds):
 
       # check that preempt (cancelation) has not been requested by the action client
       if self._as.is_preempt_requested():
