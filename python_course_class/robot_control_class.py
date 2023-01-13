@@ -14,12 +14,13 @@ class RobotControl():
     def __init__(self):
         rospy.init_node('robot_control_node', anonymous=True)
         self.vel_publisher = rospy.Publisher('/cmd_vel', Twist, queue_size=1)
-        self.summit_vel_publisher = rospy.Publisher('/summit_xl_control/cmd_vel', Twist, queue_size=1)
+        self.summit_vel_publisher = rospy.Publisher(
+            '/summit_xl_control/cmd_vel', Twist, queue_size=1)
         self.laser_subscriber = rospy.Subscriber(
             '/kobuki/laser/scan', LaserScan, self.laser_callback)
         self.summit_laser_subscriber = rospy.Subscriber(
             '/hokuyo_base/scan', LaserScan, self.summit_laser_callback)
-        self.odom_sub = rospy.Subscriber ('/odom', Odometry, self.odom_callback)
+        self.odom_sub = rospy.Subscriber('/odom', Odometry, self.odom_callback)
         self.cmd = Twist()
         self.laser_msg = LaserScan()
         self.summit_laser_msg = LaserScan()
@@ -59,8 +60,9 @@ class RobotControl():
 
     def odom_callback(self, msg):
         orientation_q = msg.pose.pose.orientation
-        orientation_list = [orientation_q.x, orientation_q.y, orientation_q.z, orientation_q.w]
-        (self.roll, self.pitch, self.yaw) = euler_from_quaternion (orientation_list)
+        orientation_list = [orientation_q.x,
+                            orientation_q.y, orientation_q.z, orientation_q.w]
+        (self.roll, self.pitch, self.yaw) = euler_from_quaternion(orientation_list)
 
     def get_laser(self, pos):
         time.sleep(1)
@@ -127,7 +129,6 @@ class RobotControl():
         s = "Moved robot " + motion + " for " + str(time) + " seconds"
         return s
 
-
     def turn(self, clockwise, speed, time):
 
         # Initilize velocities
@@ -144,7 +145,7 @@ class RobotControl():
 
         i = 0
         # loop to publish the velocity estimate, current_distance = velocity * (t1 - t0)
-        
+
         while (i <= time):
 
             # Publish the velocity
@@ -156,24 +157,24 @@ class RobotControl():
         # set velocity to zero to stop the robot
         self.stop_robot()
 
-        s = "Turned robot " + clockwise + " for " + str(time) + " seconds"
+        s = "Turned robot " + str(clockwise) + " for " + str(time) + " seconds"
         return s
 
     def rotate(self, degrees):
         time.sleep(1)
         target_rad = (degrees * math.pi/180) + self.yaw
-        
+
         if target_rad < (- math.pi):
             target_rad = target_rad + (2 * math.pi)
 
         if target_rad > (math.pi):
             target_rad = target_rad - (2 * math.pi)
-        
+
         while abs(target_rad - self.yaw) > 0.01:
             self.cmd.angular.z = 0.5 * (target_rad - self.yaw)
             self.vel_publisher.publish(self.cmd)
             self.rate.sleep()
-        
+
         self.stop_robot()
 
 
