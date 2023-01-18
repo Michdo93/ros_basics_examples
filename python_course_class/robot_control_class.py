@@ -34,7 +34,7 @@ class RobotControl():
     def publish_once_in_cmd_vel(self):
         """
         This is because publishing in topics sometimes fails the first time you publish.
-        In continuos publishing systems there is no big deal but in systems that publish only
+        In continuous publishing systems there is no big deal but in systems that publish only
         once it IS very important.
         """
         while not self.ctrl_c:
